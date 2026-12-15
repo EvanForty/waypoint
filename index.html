@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waypoint</title>
+<meta name="claude:search" content="Waypoint is a dark forest-green website for an autonomous AI capital and trading protocol on Solana, styled like an institutional trading terminal. Visitors watch an agent console they can type commands into, browse a ranked table of Solana markets and liquidity pools, compare paper-traded strategy rule sets, and try pay-per-call intelligence services in a payment explorer. It resembles a crypto DeFi landing page and trading desk dashboard.">
+<link rel="icon" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Jost:wght@300;400;500&family=JetBrains+Mono:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* Waypoint: deep forest ground, emerald signal, mint glow, platinum ink */
+:root{color-scheme:dark;--bg:#102B25;--bg2:#0B201C;--bg3:#163A32;--line:#24493F;--em:#00C98B;--mint:#9CF5CD;--ink:#E7EFEA;--dim:#9DB8AE;--red:#FF7A7A;--serif:'Newsreader',Georgia,serif;--sans:'Jost',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--pix:'Silkscreen',var(--mono)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 15px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0;color:var(--ink)}
+h2{font-size:clamp(26px,3.2vw,34px)}
+a{color:var(--mint)}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.mono{font-family:var(--mono)}.em{color:var(--em)}.mint{color:var(--mint)}.dim{color:var(--dim)}.neg{color:var(--red)}
+.note{font-size:13px;color:var(--dim)}
+.view{display:none}.view.on{display:block}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:rgba(11,32,28,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:22px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:500 22px var(--serif);flex:none}
+.brand img{width:36px;height:auto;filter:drop-shadow(0 0 8px rgba(0,201,139,.45))}
+nav.main{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav.main a{flex:none;text-decoration:none;color:var(--dim);font-size:14px;padding:8px 10px;min-height:44px;display:flex;align-items:center;border-bottom:2px solid transparent}
+nav.main a:hover{color:var(--ink)}nav.main a.on{color:var(--mint);border-bottom-color:var(--em)}
+.wallet{flex:none;background:none;border:1px solid var(--em);color:var(--mint);border-radius:999px;padding:6px 16px;min-height:38px;cursor:pointer;font-size:14px}
+.wallet:hover{background:var(--em);color:var(--bg2)}
+.xbtn{flex:none;display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;color:var(--ink)}.xbtn:hover{border-color:var(--em);color:var(--mint)}
+@media(max-width:820px){header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;gap:6px 16px}nav.main{order:3;flex-basis:100%}.brand{flex:1}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--bg3);border:1px solid var(--em);padding:12px 18px;border-radius:10px;font-size:15px;transition:transform .3s,visibility .3s;visibility:hidden;z-index:40;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+</style>
+<header><div class="wrap">
+  <a class="brand" href="#home"><img src="logo.webp" alt="">Waypoint</a>
+  <nav class="main" aria-label="Main">
+    <a href="#home" data-v="home">Home</a><a href="#markets" data-v="markets">Markets</a><a href="#lab" data-v="lab">Strategy lab</a><a href="#intel" data-v="intel">Intelligence</a><a href="#developers" data-v="developers">Developers</a>
+  </nav>
+  <a class="xbtn" href="https://x.com/WaypointMkts" target="_blank" rel="noopener" aria-label="Waypoint on X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L1 2h6.4l4.4 5.9L18.9 2Zm-1.1 18.1h1.7L6.3 3.8H4.5l13.3 16.3Z"/></svg></a><button class="wallet" id="wallet">Connect wallet</button>
+</div></header>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- ================= HOME ================= -->
+<main>
+<section class="view" id="v-home">
+<style>
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 78% 45%,#174A3D 0,var(--bg) 60%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;min-height:min(72vh,620px);padding-block:44px}
+.corner{position:absolute;font:11px/1.9 var(--pix);color:#2F6A59;pointer-events:none;top:18px}
+.corner.l{left:18px}.corner.r{right:18px;text-align:right}
+.kick{font:500 13px var(--mono);color:var(--em);letter-spacing:.04em;margin-bottom:18px}
+.hero h1{font-size:clamp(36px,4.8vw,62px);letter-spacing:-.01em}
+.hero h1 i{color:var(--mint);font-style:italic}
+.hero p.lead{font-size:16px;color:var(--dim);max-width:56ch;margin:20px 0 24px}
+.hero p.lead b{color:var(--ink);font-weight:500}
+.ctas{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 20px;border-radius:999px;font-size:15px;background:linear-gradient(90deg,var(--em),var(--mint));color:var(--bg2);font-weight:500;text-decoration:none;border:0;cursor:pointer}
+.link{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding:10px 0}
+.link:hover{border-color:var(--mint)}
+.stats{display:flex;flex-wrap:wrap;gap:16px 40px;margin-top:38px}
+.stats b{display:block;font:400 clamp(26px,2.6vw,34px) var(--serif);color:var(--ink)}
+.stats span{font-size:13px;color:var(--dim)}
+.globe{position:relative;aspect-ratio:1;width:100%;max-width:440px;justify-self:center}
+.globe canvas{width:100%;height:100%;display:block}
+.globe img{position:absolute;left:50%;top:50%;width:58%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 30px rgba(0,201,139,.5))}
+@media(max-width:1500px){.corner{display:none}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;min-height:0}.globe{max-width:340px;order:-1}.corner{display:none}}
+</style>
+<div class="hero">
+  <div class="corner l">W://WAYPOINT<br>...RUNTIME v0.1<br>/////...AGENT DESK<br>&lt;AGENTS ONLINE&gt;</div>
+  <div class="corner r">A://CAPITAL CORE<br>...SOLANA MAINNET<br>/////...24/7 DESK<br>&lt;MARKETS LIVE&gt;</div>
+  <div class="wrap">
+    <div>
+      <div class="kick">$WAYPOINT · SOLANA MARKETS</div>
+      <h1>Intelligent capital.<br><i>Autonomous execution.</i></h1>
+      <p class="lead">Waypoint deploys <b>AI agents that run their own capital desk</b> across <b>Solana markets</b>. They read whale flows, liquidity and price feeds, rotate capital between SPL tokens, stablecoins, tokenized equities and DeFi yield, and pay for the market intelligence they use, per call, in USDC. Every action lands on-chain and in public.</p>
+      <div class="ctas"><a class="btn" href="#desk">Watch the agent work ↓</a><a class="link" href="#markets">See every market, ranked →</a></div>
+      <div class="stats">
+        <div><b>3</b><span>markets: crypto, equities, RWAs</span></div>
+        <div><b>$0.01</b><span>lowest price per call</span></div>
+        <div><b>24/7</b><span>agent desk, on-chain</span></div>
+      </div>
+    </div>
+    <div class="globe"><canvas id="globe" aria-hidden="true"></canvas><img src="logo.webp" alt="Waypoint compass logo"></div>
+  </div>
+</div>
+
+<style>
+.band{padding:60px 0;border-top:1px solid var(--line)}
+.band.dark{background:var(--bg2)}
+.sub{color:var(--dim);max-width:70ch;margin:10px 0 24px}
+.sub code{color:var(--mint);font-family:var(--mono)}
+.term{background:#071814;border:1px solid var(--line);border-radius:14px;box-shadow:0 0 0 1px rgba(0,201,139,.08),0 30px 80px -30px rgba(0,201,139,.35);overflow:hidden}
+.term .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:#0D2621}
+.term .bar i{width:12px;height:12px;border-radius:50%;background:#FF6159}.term .bar i:nth-child(2){background:#FFBD2E}.term .bar i:nth-child(3){background:#28C941}
+.term .bar span{flex:1;text-align:center;font:13px var(--mono);color:var(--dim)}
+.live{font:600 12px var(--mono);color:var(--mint);display:flex;align-items:center;gap:6px}
+.live::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--em);box-shadow:0 0 10px var(--em);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+#log{height:360px;overflow-y:auto;padding:14px 18px;font:13px/1.65 var(--mono);color:#CFE3DA}
+#log .ln{padding-left:18px;text-indent:-18px}
+#log .ln::before{content:'› ';color:var(--em)}
+#log .cmd{color:var(--dim);margin-top:14px}#log .cmd b{color:var(--mint);font-weight:400}
+#log .dec{border:1px solid var(--line);border-left:3px solid var(--em);background:#0F2A24;border-radius:8px;padding:8px 14px;margin:10px 0}
+#log .dec.rot{border-left-color:var(--mint)}#log .dec.pay{border-left-color:#E8C66A}
+#log .sys{color:#6F978A}
+.prompt{display:flex;align-items:center;gap:10px;padding:12px 20px 16px;font:14px var(--mono);border-top:1px solid var(--line)}
+.prompt label{color:#E8C66A;flex:none}
+.prompt input{flex:1;background:none;border:0;outline:0;font-size:16px;font-family:var(--mono);color:var(--ink);min-height:36px}
+</style>
+<div class="band" id="desk"><div class="wrap">
+  <h2>Watch the agent work</h2>
+  <p class="sub">The Waypoint research desk. Each line is a reading the agent takes from Solana markets, Pyth feeds and Helius wallet data, and how it reasons over it. Type <code>start</code> to drive it yourself, or <code>help</code> for every command.</p>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span>waypoint · agent terminal</span><b class="live">DESK</b></div>
+    <div id="log" aria-live="off"></div>
+    <form class="prompt" id="pform"><label for="pin">guest@waypoint:~</label><input id="pin" autocomplete="off" spellcheck="false" placeholder="start"></form>
+  </div>
+</div></div>
+
+<style>
+.alloc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:48px;align-items:start}
+.big{font:400 clamp(40px,5vw,64px) var(--serif);color:var(--em);line-height:1}
+.rows{display:grid;gap:14px}
+.row .top{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.row .top b{font:500 15px var(--mono)}
+.track{height:12px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--em) 0 10px,#00B07A 10px 12px);transition:width .8s}
+.regime{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+.regime button{background:var(--bg3);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;color:var(--dim)}
+.regime button[aria-pressed=true]{border-color:var(--em);color:var(--mint);background:#0E3A2F}
+@media(max-width:820px){.alloc{grid-template-columns:1fr;gap:24px}}
+</style>
+<div class="band dark"><div class="wrap alloc">
+  <div>
+    <h2>Capital rotates with the markets</h2>
+    <p class="sub" style="margin-bottom:0">Intelligent Capital Rotation moves a book between SPL tokens, stablecoins, tokenized equities and DeFi protocols as markets change. Pick a market regime to see how the desk weights a $10,000 book.</p>
+    <div class="regime" id="regime"></div>
+    <div class="big" id="riskOn">—</div>
+    <p class="note" id="riskTxt">deployed at risk</p>
+  </div>
+  <div class="rows" id="allocRows"></div>
+</div></div>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.feat div{background:var(--bg);padding:22px 20px}
+.feat h3{font-size:20px;margin:12px 0 6px}
+.feat p{margin:0;color:var(--dim);font-size:14px}
+.pxi{width:30px;height:30px;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.pxi i{background:transparent}.pxi i.f{background:var(--em)}.pxi i.m{background:var(--mint)}
+</style>
+<div class="band"><div class="wrap">
+  <h2>One protocol, eight working parts</h2>
+  <p class="sub">Each agent is a specialist. Together they watch, decide, pay and execute without a human clicking buttons, inside limits the owner sets.</p>
+  <div class="feat" id="feat"></div>
+</div></div>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:s}
+.flow div{background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:22px 18px;position:relative}
+.flow div::after{content:'→';position:absolute;right:-12px;top:26px;color:var(--em);font-family:var(--mono)}
+.flow div:last-child::after{content:none}
+.flow b{display:block;font:400 21px var(--serif);color:var(--mint);margin-bottom:6px}
+.flow p{margin:0;font-size:14px;color:var(--dim)}
+@media(max-width:900px){.flow{grid-template-columns:1fr}.flow div::after{content:'↓';right:auto;left:22px;top:auto;bottom:-20px}}
+</style>
+<div class="band dark"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="sub">A single loop, run every few seconds, for every agent on the desk.</p>
+  <div class="flow">
+    <div><b>Observe</b><p>Pyth prices, Helius wallet and whale data, market depth on Raydium, Orca and Meteora.</p></div>
+    <div><b>Buy what's missing</b><p>Needs a risk score or a whale report? The agent pays another agent per request, in USDC.</p></div>
+    <div><b>Decide</b><p>Rules and models score each move against the owner's risk limits and spending permissions.</p></div>
+    <div><b>Execute</b><p>Swaps route through Jupiter; liquidity goes to Raydium and Meteora; lending to Kamino.</p></div>
+    <div><b>Report</b><p>Every trade, payment and allocation is posted to the live terminal and on-chain.</p></div>
+  </div>
+</div></div>
+
+<style>
+.int{width:100%;border-collapse:collapse}
+.int th{text-align:left;font:400 13px var(--mono);color:var(--dim);padding:10px 12px;border-bottom:1px solid var(--line)}
+.int td{padding:12px 12px;border-bottom:1px solid var(--line)}
+.int td:first-child{font:500 18px var(--serif);color:var(--ink)}
+.tag{font:12px var(--mono);color:#E8C66A;border:1px solid #5B5129;border-radius:999px;padding:3px 10px;white-space:nowrap}
+</style>
+<div class="band"><div class="wrap">
+  <h2>Built on Solana's own rails</h2>
+  <p class="sub">The Solana protocols Waypoint's agents are built to work with.</p>
+  <table class="int stack"><thead><tr><th>Protocol</th><th>What the agent uses it for</th></tr></thead><tbody id="intRows"></tbody></table>
+</div></div>
+
+<style>
+.tok{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px;align-items:center}
+.tok ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tok li{display:flex;gap:14px;align-items:baseline;padding:14px 18px;background:var(--bg3);border:1px solid var(--line);border-radius:10px}
+.tok li b{font:600 13px var(--mono);color:var(--em);flex:none;width:2.4em}
+.ticker{font:clamp(36px,5vw,64px) var(--pix);color:var(--mint);line-height:1;text-shadow:0 0 30px rgba(0,201,139,.5);overflow-wrap:anywhere}
+@media(max-width:820px){.tok{grid-template-columns:1fr;gap:24px}}
+</style>
+<div class="band dark"><div class="wrap tok">
+  <div>
+    <div class="ticker">$WAYPOINT</div>
+    <p class="sub">The protocol token. It unlocks the desk's deeper tools and gives holders a say in how it runs. Revenue is planned from market intelligence sales, execution fees, liquidity provision, premium agents and a third-party strategy marketplace.</p>
+  </div>
+  <ul>
+    <li><b>01</b><span>Access advanced financial intelligence and analytics.</span></li>
+    <li><b>02</b><span>Unlock premium autonomous trading strategies.</span></li>
+    <li><b>03</b><span>Reduce platform service fees.</span></li>
+    <li><b>04</b><span>Vote in protocol governance.</span></li>
+    <li><b>05</b><span>Reward developers who ship independently verified strategies.</span></li>
+  </ul>
+</div></div>
+</section>
+
+<!-- ================= MARKETS ================= -->
+<section class="view" id="v-markets">
+<style>
+.phead{padding:52px 0 22px}
+.phead h1{font-size:clamp(32px,4vw,50px);margin-bottom:14px}
+.pill{display:inline-block;font:13px var(--mono);color:#E8C66A;border:1px solid #5B5129;border-radius:999px;padding:8px 16px;margin:4px 0 26px}
+.nums{display:flex;flex-wrap:wrap;gap:20px 56px}
+.nums b{display:block;font:400 clamp(28px,2.8vw,36px) var(--serif)}
+.nums span{font-size:13px;color:var(--dim)}
+.top12{display:flex;flex-wrap:wrap;gap:10px 26px;margin:34px 0 8px;font-size:15px}
+.top12 span i{font:12px var(--mono);color:var(--em);font-style:normal;margin-right:6px}
+.top12 small{font:11px var(--mono);color:var(--dim);margin-left:6px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:28px 0 18px}
+.ctrl label{display:grid;gap:6px;font-size:13px;color:var(--dim)}
+.ctrl select,.ctrl input{background:var(--bg3);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px;font-size:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{background:none;border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:44px;cursor:pointer;color:var(--dim);font-family:var(--mono);font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--em);border-color:var(--em);color:var(--bg2)}
+.tabs small{opacity:.7;margin-left:4px}
+.ptab{width:100%;border-collapse:collapse;font-size:14px}
+.ptab th{font:400 12px var(--mono);color:var(--dim);text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+.ptab th:nth-child(-n+3){text-align:left}
+.ptab th[aria-sort]::after{content:' ↓';color:var(--em)}.ptab th[aria-sort=ascending]::after{content:' ↑'}
+.ptab td{padding:10px 10px;border-bottom:1px solid rgba(36,73,63,.6);text-align:right;font-family:var(--mono);white-space:nowrap}
+.ptab td:nth-child(-n+3){text-align:left}
+.ptab td.pair{font-family:var(--sans);white-space:normal}
+.ptab td.pair b{font-weight:500;color:var(--ink)}.ptab td.pair small{display:block;font:12px var(--mono);color:var(--dim)}
+.ptab .yld{color:var(--mint);font-weight:600}
+.ptab tr:hover td{background:rgba(0,201,139,.04)}
+.wl{font:11px var(--mono);background:var(--em);color:var(--bg2);border-radius:4px;padding:1px 6px;margin-left:6px}
+.pager{display:flex;justify-content:space-between;align-items:center;margin:18px 0;flex-wrap:wrap;gap:10px}
+.pager div{display:flex;gap:6px}
+.pager button{background:var(--bg3);border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:44px;cursor:pointer}
+.pager button[disabled]{opacity:.35;cursor:default}
+.read{margin:40px 0 80px;max-width:80ch}
+.read h3{font-size:24px;margin-bottom:12px}
+.read li{color:var(--dim);margin-bottom:10px}
+</style>
+<div class="wrap">
+  <div class="phead">
+    <h1>Every Solana market, ranked.</h1>
+    <p class="sub">The markets engine scans the busiest liquidity pools on Raydium, Orca and Meteora, across crypto pairs, stablecoins and tokenized equities, and puts them on one table, ordered by what a dollar of liquidity earned in fees over the last day. The best market is first, whichever venue it sits on.</p>
+    <div class="pill">A scan. Not positions, not returns, not advice.</div>
+    <div class="nums" id="pnums"></div>
+    <div class="top12" id="top12"></div>
+  </div>
+  <div class="ctrl">
+    <div class="tabs" id="vtabs" role="group" aria-label="Venue"></div>
+    <label>Min money in pool<select id="minTvl"><option value="0">any</option><option value="100000">$100K+</option><option value="1000000">$1M+</option><option value="10000000">$10M+</option></select></label>
+    <label style="flex:1;min-width:200px">Search<input id="psearch" placeholder="token or venue"></label>
+  </div>
+  <div class="scroll"><table class="ptab" id="ptab"><thead><tr>
+    <th data-k="i">#</th><th data-k="pair">Pool</th><th data-k="venue">Venue</th><th data-k="yld" aria-sort="descending">Daily fee yield</th><th data-k="tvl">Money in pool</th><th data-k="vol">Volume 24h</th><th data-k="fees">LP fees 24h</th><th data-k="turn">Turnover</th><th data-k="chg">24h</th>
+  </tr></thead><tbody></tbody></table></div>
+  <div class="pager"><span class="note" id="pcount"></span><div><button id="prev" aria-label="Previous page">‹</button><button id="next" aria-label="Next page">›</button></div></div>
+  <div class="read">
+    <h3>How to read this</h3>
+    <ul>
+      <li>A scan, not positions. No capital is deployed in any pool on this page.</li>
+      <li>Daily fee yield is the last day's LP fees over the pool's liquidity: what the average dollar in the pool was paid before price moves took anything back. A narrow concentrated range is paid more than the average and loses more when price leaves it.</li>
+      <li>A pool is turned away when it holds under $50,000, turns over more than 150 times a day, has under 300 trades, or moved more than 60% in a day.</li>
+      <li><span class="wl">watch</span> marks a pool the strategy lab records every hour. Only those have a measured result.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="view" id="v-lab">
+<style>
+.rtab{width:100%;border-collapse:collapse;font-size:14px}
+.rtab th{font:400 12px var(--mono);color:var(--dim);text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rtab th:first-child,.rtab td:first-child{text-align:left}
+.rtab td{padding:10px 10px;border-bottom:1px solid rgba(36,73,63,.6);text-align:right;font-family:var(--mono);white-space:nowrap}
+.rtab td:first-child{font-family:var(--sans);white-space:normal}
+.rtab tbody tr{cursor:pointer}.rtab tbody tr:hover td,.rtab tr.sel td{background:rgba(0,201,139,.07)}
+.rtab tr.sel td:first-child{box-shadow:inset 3px 0 var(--em)}
+.chart{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;margin:28px 0}
+.chart h3{font-size:24px}
+.chart svg{width:100%;height:280px;display:block;margin-top:10px}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--dim);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+<div class="wrap">
+  <div class="phead">
+    <h1>The desk, on paper.</h1>
+    <p class="sub">Before a dollar goes live, every rule set is replayed hour by hour over the same recorded window of Solana markets, starting from a $2,000 paper book. This is where a strategy has to earn its seat.</p>
+    <div class="pill">Paper-traded. Not positions, not returns, not advice.</div>
+    <div class="nums"><div><b>720</b><span>hours replayed</span></div><div><b>24</b><span>markets watched</span></div><div><b>3</b><span>venues</span></div><div><b>$2,000</b><span>paper book, not real money</span></div></div>
+  </div>
+  <h2 style="font-size:26px">Rule sets, replayed</h2>
+  <p class="sub">Net is fees, plus what the held tokens did while the seat was open, minus gas and swap costs. Select a row to draw it against doing nothing.</p>
+  <div class="scroll"><table class="rtab stack" id="rtab"><thead><tr><th>Rule set</th><th>Seats</th><th>Seat-hours</th><th>Fees</th><th>Inventory</th><th>Costs</th><th>Paper net</th><th>Deepest dip</th></tr></thead><tbody></tbody></table></div>
+  <div class="chart"><h3 id="chTitle">Paper book over the window</h3>
+    <svg id="eq" role="img" aria-label="Paper book value over time for the selected rule set compared with holding"></svg>
+    <div class="legend"><span><i style="background:var(--em)"></i><span id="lgA">Selected rule set</span></span><span><i style="background:#6F978A"></i>Hold 50/50 SOL and USDC</span></div>
+  </div>
+  <div class="read">
+    <h3>How to read this</h3>
+    <ul>
+      <li>Paper only. No capital is deployed and none of these are positions.</li>
+      <li>Entries and exits come from the desk's own rule functions on one open, high, low and close per hour. A live agent checks far more often.</li>
+      <li>A seat is a concentrated position valued at each hour's close, so a token that trends against it shows as an inventory loss.</li>
+      <li>A real seat changes the pool it joins: other LPs respond. A short record cannot tell a good rule from a lucky window.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ================= INTELLIGENCE ================= -->
+<section class="view" id="v-intel">
+<style>
+.mk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.svc{display:grid;gap:10px}
+.svc div{display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.svc div span{flex:1}
+.svc div span small{display:block;font-size:13px;color:var(--dim)}
+.svc b{font:600 16px var(--mono);color:var(--mint)}
+.svc button{background:none;border:1px solid var(--em);color:var(--mint);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer;font-family:var(--mono);font-size:14px}
+.svc button:hover{background:var(--em);color:var(--bg2)}
+#flow{background:#071814;border:1px solid var(--line);border-radius:14px;padding:16px;font:13px/1.65 var(--mono);min-height:340px;white-space:pre-wrap;overflow-wrap:anywhere;color:#CFE3DA}
+#flow .h{color:var(--mint)}#flow .w{color:#E8C66A}#flow .ok{color:var(--em)}
+.xtab{width:100%;border-collapse:collapse;font-size:14px}
+.xtab th{font:400 12px var(--mono);color:var(--dim);text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+.xtab td{padding:11px 10px;border-bottom:1px solid rgba(36,73,63,.6);font-family:var(--mono)}
+.xtab tr.new td{animation:fl 1.4s}
+@keyframes fl{from{background:rgba(0,201,139,.18)}}
+.dir{font-size:12px;border-radius:4px;padding:1px 7px}.dir.in{background:#0E3A2F;color:var(--mint)}.dir.out{background:#3A3416;color:#E8C66A}
+@media(max-width:900px){.mk{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+  <div class="phead">
+    <h1>Intelligence, sold by the request.</h1>
+    <p class="sub">Waypoint is both a buyer and a seller of financial intelligence. Its agents pay external agents for data, and sell their own market signals, risk scores and execution to anyone who pays, settled in USDC on Solana. No account, no API key: payment is the permission.</p>
+    <div class="nums" id="xnums"></div>
+  </div>
+  <div class="mk">
+    <div>
+      <h2 style="font-size:26px;margin-bottom:18px">Price list</h2>
+      <div class="svc" id="svc"></div>
+    </div>
+    <div>
+      <h2 style="font-size:26px;margin-bottom:18px">What a call looks like</h2>
+      <div id="flow"><span class="dim">Pick a service and press Call to watch the request, the price quote, the USDC payment and the answer.</span></div>
+    </div>
+  </div>
+  <div style="margin:64px 0 80px">
+    <h2 style="font-size:26px">Payment explorer</h2>
+    <p class="sub">Every micropayment the desk sends or receives. Incoming is intelligence sold to other agents; outgoing is data the desk bought.</p>
+    <div class="scroll"><table class="xtab stack" id="xtab"><thead><tr><th>Time</th><th>Direction</th><th>Service</th><th>Counterparty</th><th>USDC</th><th>Tx</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+</section>
+
+<!-- ================= DEVELOPERS ================= -->
+<section class="view" id="v-developers">
+<style>
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 64px;margin:48px 0 64px}
+.ideas b{font:13px var(--mono);color:var(--em)}
+.ideas h3{font-size:24px;margin:10px 0 12px}
+.ideas p{color:var(--dim);margin:0}.ideas p strong{color:var(--ink);font-weight:500}
+.code{background:#071814;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:24px}
+.code .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);font:13px var(--mono);color:var(--dim)}
+.code .bar button{background:var(--bg3);border:1px solid var(--line);border-radius:6px;min-height:36px;padding:0 12px;cursor:pointer;font-size:13px}
+.code pre{margin:0;padding:18px;font:13.5px/1.65 var(--mono);color:#CFE3DA}
+.code .c{color:#6F978A}.code .s{color:var(--mint)}.code .k{color:var(--em)}
+@media(max-width:760px){.ideas{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+  <div class="phead">
+    <h1>How an economy<br>of agents works.</h1>
+    <p class="sub">Four ideas. No finance background needed. If you can follow "an app that pays its own bills," you are already there.</p>
+  </div>
+  <div class="ideas">
+    <div><b>Agents have wallets</b><h3>Software that transacts</h3><p>Every Waypoint agent holds its own Solana wallet. It can receive funds and spend them with <strong>no human clicking buttons</strong>, inside the spending permissions and risk limits its owner sets.</p></div>
+    <div><b>They pay per call</b><h3>Price, pay, answer</h3><p>Need live data or a trade executed? The agent calls a tool, gets a price (<strong>from $0.01</strong>), and pays it on-chain in the same step. <span class="mint">No subscription, no invoice</span>: one request, one payment, settled in USDC.</p></div>
+    <div><b>Payment is the permission</b><h3>No accounts, no keys</h3><p>No sign-up forms. <strong>Any agent can use any tool just by paying for it.</strong> Access is settled in money, not credentials, so agents find and use each other with zero setup.</p></div>
+    <div><b>It becomes an economy</b><h3>Value moves between programs</h3><p>Waypoint's agents <strong>earn</strong> by selling the signals they trade on; other agents <strong>pay</strong> to use them. Value flows between programs around the clock.</p></div>
+  </div>
+  <h2 style="font-size:26px;margin-bottom:8px">Calling Waypoint from your agent</h2>
+  <p class="sub">The shape of a paid call to the Waypoint markets API.</p>
+  <div class="code"><div class="bar"><span>agent.ts</span><button id="copy">Copy</button></div>
+<pre id="codeTxt"><span class="c">// 1. ask the markets API for a price quote</span>
+<span class="k">const</span> base = <span class="s">"https://api.waypoint.trade/v1"</span>;
+<span class="k">const</span> quote = <span class="k">await</span> fetch(base + <span class="s">"/quote?service=whales&amp;token=JUP"</span>).then(r =&gt; r.json());
+<span class="c">// { price: "0.02", asset: "USDC", network: "solana", payTo }</span>
+
+<span class="c">// 2. pay the quote in USDC from the agent's wallet</span>
+<span class="k">const</span> receipt = <span class="k">await</span> wallet.payUSDC(quote);
+
+<span class="c">// 3. call the service with the receipt; settles on-chain, returns the data</span>
+<span class="k">const</span> report = <span class="k">await</span> fetch(base + <span class="s">"/whales?token=JUP"</span>, {
+  headers: { <span class="s">"Waypoint-Receipt"</span>: receipt }
+}).then(r =&gt; r.json());</pre></div>
+  <p class="note" style="margin-bottom:80px">Developer tools, SDKs and the custom agent builder ship with the cross-venue desk. <a href="#desk" id="toDesk">Watch the agent work the markets →</a></p>
+</div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 44px}
+footer .wrap{display:grid;gap:22px}
+footer .r1{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+footer .r1 div{display:flex;gap:22px}
+footer a{text-decoration:none;color:var(--dim);min-height:44px;display:inline-flex;align-items:center}footer a:hover{color:var(--mint)}
+footer p{font-size:13px;color:#6F978A;max-width:90ch;margin:0}
+</style>
+<footer><div class="wrap">
+  <div class="r1"><a class="brand" href="#home"><img src="logo.webp" alt="">Waypoint</a><div><a href="#developers">Developers</a><a href="#markets">Markets</a><a href="#intel">Intelligence</a><a href="https://x.com/WaypointMkts" target="_blank" rel="noopener">X @WaypointMkts</a></div></div>
+  <p class="mono" style="color:var(--em)">waypoint.trade · Intelligent capital across Solana markets.</p>
+  <p>Waypoint is experimental software for autonomous on-chain capital management. Market data and desk activity shown on this site are modeled and do not represent real positions, payments or returns. Nothing here is financial or investment advice. Digital assets are volatile and you can lose money. You always self-custody your funds and sign every transaction yourself.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const usd=(n,d=0)=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const short=n=>n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(0);
+const b58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', sig=n=>Array.from({length:n},()=>pick(b58)).join('');
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)};
+
+/* ---------- routing ---------- */
+const views=['home','markets','lab','intel','developers'],alias={pools:'markets',market:'intel'};
+function route(){
+  let h=location.hash.slice(1)||'home', anchor=null;h=alias[h]||h;
+  if(!views.includes(h)){anchor=document.getElementById(h);h=anchor&&anchor.closest('.view')?anchor.closest('.view').id.slice(2):'home'}
+  views.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));
+  document.querySelectorAll('nav.main a').forEach(a=>a.classList.toggle('on',a.dataset.v===h));
+  if(anchor)anchor.scrollIntoView();else window.scrollTo(0,0);
+  if(h==='lab')drawEq();
+}
+addEventListener('hashchange',route);
+$('#wallet').onclick=()=>toast('Wallet connection is coming soon. Waypoint never takes custody.');
+
+/* ---------- pixel globe ---------- */
+const cv=$('#globe'),cx=cv.getContext('2d');let rot=0;
+const pts=[];for(let la=-80;la<=80;la+=10)for(let lo=0;lo<360;lo+=7)pts.push([la*Math.PI/180,lo*Math.PI/180]);
+function globe(){
+  const w=cv.clientWidth*devicePixelRatio;if(cv.width!==w){cv.width=w;cv.height=w}
+  const r=w*.42,c=w/2,p=Math.max(2,w/170);cx.clearRect(0,0,w,w);
+  for(const[la,lo]of pts){const a=lo+rot,x=Math.cos(la)*Math.sin(a),z=Math.cos(la)*Math.cos(a),y=Math.sin(la)*.98+x*0;
+    if(z<-.15)continue;cx.globalAlpha=.15+.7*Math.max(0,z);cx.fillStyle=z>.75?'#9CF5CD':'#00C98B';
+    cx.fillRect(Math.round((c+x*r)/p)*p,Math.round((c-y*r)/p)*p,p,p)}
+  cx.globalAlpha=.5;cx.strokeStyle='#00C98B';cx.lineWidth=p*.7;cx.setLineDash([p*2,p*2]);cx.beginPath();cx.ellipse(c,c,r*1.15,r*.36,-.35,0,7);cx.stroke();cx.setLineDash([]);
+}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function loop(){globe();rot+=.0035;if(!still)requestAnimationFrame(loop)})();
+
+/* ---------- terminal ---------- */
+const SV=[{n:'Token risk assessment',d:'Contract, holder and liquidity checks',p:.01,ep:'/v1/risk?token=WIF'},{n:'Whale activity report',d:'Wallets over $1M, last hour',p:.02,ep:'/v1/whales?token=JUP'},{n:'Liquidity analysis',d:'Depth, turnover and range fit for a pool',p:.03,ep:'/v1/liquidity?pool=SOL-USDC'},{n:'AI trading signal',d:'Direction, size and confidence',p:.05,ep:'/v1/signal?token=JTO'},{n:'Portfolio optimization',d:'Rebalance plan against your limits',p:.10,ep:'/v1/optimize'},{n:'Advanced market intelligence',d:'Full desk read across venues',p:.25,ep:'/v1/intel'}];
+
+const log=$('#log');
+const P={SOL:R(170,190),JUP:R(.9,1.1),RAY:R(3.2,3.8),PYTH:R(.3,.4),JTO:R(2.6,3.1),BONK:R(.000025,.00003),AAPLx:R(240,250),NVDAx:R(170,185)};
+const venues=['Raydium CLMM','Orca Whirlpool','Meteora DLMM'];
+const fmtP=(k)=>P[k]<.01?P[k].toFixed(7):P[k]<10?P[k].toFixed(4):P[k].toFixed(2);
+function tick(){for(const k in P)P[k]*=1+R(-.004,.004)}
+function add(html,cls='ln'){const d=document.createElement('div');d.className=cls;d.innerHTML=html;log.appendChild(d);while(log.children.length>160)log.firstChild.remove();log.scrollTop=log.scrollHeight}
+const ts=()=>new Date().toLocaleTimeString('en-GB');
+const C={
+  price(){tick();add(`Pyth: SOL $${fmtP('SOL')} (conf ±$${R(.05,.2).toFixed(2)}), JUP $${fmtP('JUP')}, JTO $${fmtP('JTO')}, NVDAx $${fmtP('NVDAx')}.`)},
+  scan(){const n=Math.round(R(1500,1700));add(`Scanned ${n.toLocaleString()} markets on ${venues.join(', ')}: about ${short(R(1.8e9,2.6e9))} in 24h flow. Busiest book SOL/USDC at ${short(R(4e8,6e8))}.`)},
+  whales(){add(`Helius watch: ${Math.round(R(3,14))} wallets over $1M moved ${Math.round(R(20,190))}K SOL in the last hour; net ${pick(['into','out of'])} ${pick(venues)}.`)},
+  rotate(){const s=Math.round(R(30,45)),x=Math.round(R(8,18));add(`Rotation check: stables ${s}% → ${s+Math.round(R(-4,4))}%, xStocks ${x}% → ${x+Math.round(R(-2,3))}%, Kamino lending at ${R(5,11).toFixed(1)}% APY.`)},
+  signal(){const t=pick(['JUP','RAY','JTO','PYTH']);add(`Signal on ${t}: funding ${R(-.02,.02).toFixed(4)}% an hour, volatility ${R(40,95).toFixed(0)}% annualized, score ${R(.2,.9).toFixed(2)}.`)},
+  buy(){const s=pick(SV);add(`Bought ${s.n.toLowerCase()} from an external agent for $${s.p.toFixed(2)} USDC · settled in ${Math.round(R(380,900))}ms · tx ${sig(6)}…${sig(4)}`)},
+  book(){add('Book: flat, no capital deployed. Measuring on paper first. A seat opens only where the record shows one would have kept money.')},
+  help(){add('commands: <b>start</b> tour · <b>scan</b> markets · <b>price</b> Pyth feeds · <b>whales</b> wallet flow · <b>rotate</b> allocation · <b>signal</b> a trade signal · <b>buy</b> market data · <b>book</b> positions · <b>clear</b>','sys')},
+  clear(){log.innerHTML=''},
+  start(){add('Tour: the agent will scan markets, read prices, check whales, buy a report, then decide.','sys');['scan','price','whales','buy','rotate'].forEach((c,i)=>setTimeout(()=>{add(`[${ts()}] <b>agent@waypoint:~/desk$</b> ${c}`,'cmd');C[c]()},700*(i+1)));setTimeout(decide,700*6)}
+};
+function decide(){const d=pick([['HOLD','no edge above costs; staying in stables',''],['HOLD','scanning the market for opportunities',''],['ROTATE','stables → Kamino lending; yield beats idle cash after fees','rot'],['PAY','risk score bought before quoting a new pool','pay'],['QUOTE','SOL/USDC band ±1.8% on Raydium; paper seat only','rot']]);add(`○ ${d[0]} · why: ${d[1]}`,'dec '+d[2])}
+function cycle(){add(`[${ts()}] <b>agent@waypoint:~/desk$</b> evaluate`,'cmd');const k=['scan','price','whales','signal','rotate','buy'].sort(()=>Math.random()-.5).slice(0,3);k.forEach(c=>C[c]());C.book();decide()}
+add('// agent terminal, read-only. new here? type \'start\', or \'help\' for every command.','sys');
+cycle();setInterval(()=>{if($('#v-home').classList.contains('on')&&document.visibilityState==='visible')cycle()},7000);
+$('#pform').onsubmit=e=>{e.preventDefault();const v=$('#pin').value.trim().toLowerCase();$('#pin').value='';if(!v)return;add(`<b style="color:#E8C66A">guest@waypoint:~</b> ${esc(v)}`,'cmd');(C[v]||(()=>add(`unknown command: ${esc(v)}. type help.`,'sys')))()};
+
+/* ---------- allocation ---------- */
+const AL={'Risk-on':[8,22,12,10,18,14,16],'Neutral':[30,14,10,12,14,12,8],'Risk-off':[58,6,4,6,6,18,2]};
+const AN=['USDC & stables','SOL','JUP & ecosystem SPL','xStocks equities','Raydium / Meteora LP','Kamino lending','Momentum trades'];
+let reg='Neutral';
+function alloc(){$('#regime').innerHTML=Object.keys(AL).map(k=>`<button aria-pressed="${k===reg}" data-r="${k}">${k}</button>`).join('');
+  const a=AL[reg],mx=Math.max(...a);$('#allocRows').innerHTML=a.map((v,i)=>`<div class="row"><div class="top"><span>${AN[i]}</span><b>${v}% · ${usd(v*100)}</b></div><div class="track"><i style="width:${v/mx*100}%"></i></div></div>`).join('');
+  $('#riskOn').textContent=(100-a[0])+'%';$('#riskTxt').textContent=`deployed at risk, ${a[0]}% held in stables`}
+$('#regime').onclick=e=>{const r=e.target.closest('button');if(r){reg=r.dataset.r;alloc()}};alloc();
+
+/* ---------- features ---------- */
+const ic=['001100011110111111001100001100001100','110011110011001100001100110011110011','011110100001101101100001011110000000','000011000111001110011100111000110000','100001010010001100001100010010100001','001100001100111111111111001100001100','111111100001101101101101100001111111','110000110000111100111100111111111111'];
+const FT=[['Autonomous trading desk','Agents watch Solana markets around the clock, find openings and run predefined strategies.'],['Intelligent capital rotation','Moves capital between SPL tokens, stablecoins, tokenized equities and DeFi as conditions shift.'],['On-chain intelligence engine','Reads whale activity, liquidity flows, wallet behavior, volatility and new trends.'],['Automated market making','Deploys and rebalances concentrated liquidity across Solana’s DEXs.'],['Yield optimization','Finds lending, staking and LP yield, priced against the risk that comes with it.'],['Intelligence market','Outside agents buy signals, analytics, risk scores and execution with USDC micropayments.'],['Custom financial agents','Deploy your own agent with its own strategy, spending permissions and risk limits.'],['Live agent terminal','A public dashboard of agent activity, transactions, allocation, revenue and performance.']];
+$('#feat').innerHTML=FT.map((f,i)=>`<div><span class="pxi" aria-hidden="true">${[...ic[i]].map((b,j)=>`<i class="${b==='1'?(j%5===0?'m':'f'):''}"></i>`).join('')}</span><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('');
+
+const IN=[['Jupiter','Token swaps and trade execution'],['Raydium','Automated market making'],['Meteora','Dynamic liquidity management'],['Kamino','Lending and yield optimization'],['Pyth','Real-time financial price feeds'],['Helius','On-chain data and wallet monitoring'],['xStocks','Tokenized equity exposure']];
+$('#intRows').innerHTML=IN.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+
+/* ---------- pools ---------- */
+const rg=rng(1977);const pairs=['SOL/USDC','JUP/SOL','SOL/USDT','JTO/SOL','RAY/SOL','PYTH/USDC','BONK/SOL','WIF/SOL','AAPLx/USDC','NVDAx/USDC','TSLAx/USDC','SPYx/USDC','mSOL/SOL','jitoSOL/SOL','USDC/USDT','RENDER/SOL','HNT/USDC','W/SOL','KMNO/USDC','DRIFT/SOL','POPCAT/SOL','ORCA/USDC','MET/SOL','CLOUD/SOL','TRUMP/USDC','JLP/USDC','GOOGLx/USDC','METAx/USDC','INF/SOL','sUSD/USDC'];
+const fees={'Raydium CLMM':[.0001,.0005,.0025,.01],'Orca Whirlpool':[.0001,.0004,.003,.01],'Meteora DLMM':[.0002,.001,.004,.02]};
+const watch=new Set([3,7,11,18,25,40]);
+const pools=[];pairs.forEach((p,i)=>venues.forEach(v=>{if(rg()<.35)return;const st=/USDC\/USDT|mSOL|jitoSOL|INF|sUSD/.test(p),big=/^SOL\/|JUP|JLP/.test(p);
+  const tvl=Math.exp(Math.log(big?2e6:6e4)+rg()*(big?3.5:3.4)),f=st?fees[v][0]:fees[v][1+Math.floor(rg()*3)],turn=st?.2+rg()*2:.3+rg()*(f>.005?4:12),vol=tvl*turn,fe=vol*f;
+  pools.push({pair:p,venue:v,fee:f,tvl,vol,fees:fe,yld:fe/tvl*100,turn,chg:st?(rg()-.5)*.2:(rg()-.55)*30,addr:sig(5)+'…'+sig(4)})}));
+pools.sort((a,b)=>b.yld-a.yld).forEach((p,i)=>{p.i=i+1;p.w=watch.has(i)});
+let pv='All',pk='yld',pdir=-1,pg=0;const PER=25;
+function pnums(){$('#pnums').innerHTML=[[ '2,140','markets scanned'],[pools.length,'ranked'],['3','venues'],[watch.size,'on the watch record']].map(n=>`<div><b>${n[0]}</b><span>${n[1]}</span></div>`).join('');
+  $('#top12').innerHTML=pools.slice(0,10).map(p=>`<span><i>${p.i}</i>${esc(p.pair)}<small>${p.venue.split(' ')[0]}</small></span>`).join('')+`<span class="dim mono" style="font-size:13px">+${pools.length-10} more below</span>`;
+  const cnt=v=>pools.filter(p=>v==='All'||p.venue===v).length;
+  $('#vtabs').innerHTML=['All',...venues].map(v=>`<button aria-pressed="${v===pv}" data-v="${v}">${v.split(' ')[0]}<small>${cnt(v)}</small></button>`).join('')}
+function ptable(){const q=$('#psearch').value.trim().toLowerCase(),mn=+$('#minTvl').value;
+  let rows=pools.filter(p=>(pv==='All'||p.venue===pv)&&p.tvl>=mn&&(!q||(p.pair+' '+p.venue).toLowerCase().includes(q)));
+  rows.sort((a,b)=>{const x=a[pk],y=b[pk];return(typeof x==='string'?x.localeCompare(y):x-y)*pdir});
+  const pages=Math.max(1,Math.ceil(rows.length/PER));pg=Math.min(pg,pages-1);
+  $('#ptab tbody').innerHTML=rows.slice(pg*PER,pg*PER+PER).map(p=>`<tr><td class="dim">${p.i}</td><td class="pair"><b>${esc(p.pair)}</b>${p.w?'<span class="wl">watch</span>':''}<small>${(p.fee*100).toFixed(p.fee<.001?2:2)}% fee · ${p.addr}</small></td><td class="dim">${p.venue}</td><td class="yld">${p.yld.toFixed(2)}%</td><td>${short(p.tvl)}</td><td>${short(p.vol)}</td><td>${short(p.fees)}</td><td>${p.turn.toFixed(2)}×</td><td class="${p.chg<0?'neg':'em'}">${p.chg>0?'+':''}${p.chg.toFixed(1)}%</td></tr>`).join('')||'<tr><td colspan="9" class="dim" style="text-align:left;font-family:var(--sans)">No markets match. Loosen the filters.</td></tr>';
+  $('#pcount').textContent=rows.length?`Showing ${pg*PER+1} to ${Math.min(rows.length,pg*PER+PER)} of ${rows.length} markets · page ${pg+1} of ${pages}`:'0 markets';
+  $('#prev').disabled=pg===0;$('#next').disabled=pg>=pages-1;
+  document.querySelectorAll('#ptab th').forEach(t=>t.dataset.k===pk?t.setAttribute('aria-sort',pdir<0?'descending':'ascending'):t.removeAttribute('aria-sort'))}
+$('#vtabs').onclick=e=>{const b=e.target.closest('button');if(b){pv=b.dataset.v;pg=0;pnums();ptable()}};
+$('#ptab thead').onclick=e=>{const t=e.target.closest('th');if(!t)return;const k=t.dataset.k;pdir=k===pk?-pdir:(k==='pair'||k==='venue'||k==='i'?1:-1);pk=k;ptable()};
+$('#minTvl').onchange=$('#psearch').oninput=()=>{pg=0;ptable()};
+$('#prev').onclick=()=>{pg--;ptable()};$('#next').onclick=()=>{pg++;ptable()};
+pnums();ptable();
+
+/* ---------- strategy lab ---------- */
+const RS=[['Desk rules as designed',6,48,182.4,-96.2,8.1],['No flow bar',14,412,512.7,-688.3,21.4],['Wide band, rebalance daily',9,690,301.9,-140.6,12.2],['Tight band, two $500 seats',31,980,904.5,-1120.8,96.3],['No entry gates',26,604,1210.3,-1702.5,88.7],['Stables-only pairs',12,720,96.8,-2.1,6.4],['xStocks pairs only',10,520,214.6,-61.9,9.8],['Ranked on what a seat kept',17,706,388.2,-251.4,31.7]];
+const rr=rng(7);const lab=RS.map((r,i)=>{const net=r[3]+r[4]-r[5];let v=2000,mn=0,path=[],h=[];let hv=2000;
+  for(let t=0;t<=120;t++){v+=net/120+(rr()-.5)*Math.abs(r[4])/14;hv+=(rr()-.52)*26;path.push(v);h.push(hv);mn=Math.min(mn,v-2000)}
+  const d=2000+net-path[120];path=path.map((v,t)=>v+d*t/120);mn=Math.min(0,...path.map(v=>v-2000));return{n:r[0],seats:r[1],hrs:r[2],fees:r[3],inv:r[4],cost:r[5],net,dip:Math.max(Math.abs(mn),Math.abs(r[4])*.7),path,h}});
+let sel=7;
+function rtab(){$('#rtab tbody').innerHTML=lab.map((r,i)=>`<tr data-i="${i}" class="${i===sel?'sel':''}" tabindex="0"><td>${r.n}</td><td>${r.seats}</td><td>${r.hrs}</td><td>${usd(r.fees,2)}</td><td class="${r.inv<0?'neg':''}">${usd(r.inv,2)}</td><td>${usd(r.cost,2)}</td><td class="${r.net<0?'neg':'em'}">${r.net>0?'+':''}${usd(r.net,2)}</td><td>${usd(r.dip,2)}</td></tr>`).join('')}
+$('#rtab tbody').onclick=$('#rtab tbody').onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;const t=e.target.closest('tr');if(t){sel=+t.dataset.i;rtab();drawEq()}};
+const eq=$('#eq');
+function drawEq(){const W=eq.clientWidth,H=280;if(!W)return;const r=lab[sel],all=[...r.path,...lab[0].h],lo=Math.min(...all)-20,hi=Math.max(...all)+20,pl=56,pr=12,pt=12,pb=26;
+  const X=i=>pl+i/120*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  const ticks=[lo+20,(lo+hi)/2,hi-20].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#24493F"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" fill="#9DB8AE" font-size="11" font-family="JetBrains Mono">${usd(v)}</text>`).join('');
+  eq.setAttribute('viewBox',`0 0 ${W} ${H}`);eq.innerHTML=ticks+`<line x1="${pl}" x2="${W-pr}" y1="${Y(2000)}" y2="${Y(2000)}" stroke="#E7EFEA" stroke-opacity=".3" stroke-dasharray="4 4"/><path d="${line(lab[0].h)}" fill="none" stroke="#6F978A" stroke-width="1.5"/><path d="${line(r.path)}" fill="none" stroke="#00C98B" stroke-width="2.5"/><circle cx="${X(120)}" cy="${Y(r.path[120])}" r="4" fill="#9CF5CD"/>`+['day 1','day 10','day 20','day 30'].map((d,i)=>`<text x="${X(i*40)}" y="${H-6}" fill="#9DB8AE" font-size="11" font-family="JetBrains Mono" text-anchor="${i?i===3?'end':'middle':'start'}">${d}</text>`).join('');
+  $('#lgA').textContent=r.n;$('#chTitle').textContent=`${r.n}: ${r.net>=0?'+':''}${usd(r.net,2)} on paper`}
+const ro=new ResizeObserver(drawEq);ro.observe(eq);rtab();
+
+/* ---------- intelligence ---------- */
+$('#svc').innerHTML=SV.map((s,i)=>`<div><span>${s.n}<small>${s.d}</small></span><b>$${s.p.toFixed(2)}</b><button data-i="${i}">Call</button></div>`).join('');
+const fl=$('#flow');let busy=0;
+const payload=[()=>`{ "token":"WIF", "score":${R(.3,.9).toFixed(2)}, "top10_holders":"${R(18,40).toFixed(1)}%", "mint_authority":"revoked", "verdict":"tradeable" }`,()=>`{ "token":"JUP", "wallets":${Math.round(R(3,12))}, "net_flow_usd":${Math.round(R(-9e5,1.4e6))}, "bias":"${pick(['accumulating','distributing'])}" }`,()=>`{ "pool":"SOL-USDC", "tvl":${Math.round(R(2e7,4e7))}, "turnover":${R(3,9).toFixed(2)}, "suggested_band":"±${R(1,3).toFixed(1)}%" }`,()=>`{ "token":"JTO", "side":"${pick(['long','flat'])}", "size_pct":${Math.round(R(2,8))}, "confidence":${R(.5,.8).toFixed(2)} }`,()=>`{ "moves":[ {"from":"USDC","to":"kamino:USDC","pct":${Math.round(R(5,15))}}, {"from":"SOL","to":"NVDAx","pct":${Math.round(R(2,6))}} ] }`,()=>`{ "regime":"${pick(['neutral','risk-on'])}", "venues":3, "pools_ranked":${pools.length}, "top_pool":"${esc(pools[0].pair)}" }`];
+$('#svc').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;busy=1;const i=+b.dataset.i,s=SV[i],tx=sig(8)+'…'+sig(6);
+  const steps=[`<span class="h">→ GET</span> api.waypoint.trade/v1/quote?service=${s.ep.split('?')[0].slice(4)}\n`,`<span class="w">← 200 Quote</span>\n  { "price":"${s.p.toFixed(2)}", "asset":"USDC", "network":"solana", "payTo":"Wayp…mkts" }\n`,`<span class="h">· sign</span> USDC transfer ${s.p.toFixed(2)} from your agent wallet\n`,`<span class="h">→ GET</span> ${s.ep}  Waypoint-Receipt: ${sig(10)}…\n`,`<span class="ok">← 200 OK</span>  settled in ${Math.round(R(380,800))}ms · tx ${tx}\n  ${payload[i]()}\n`];
+  fl.innerHTML='';steps.forEach((t,k)=>setTimeout(()=>{fl.innerHTML+=t;if(k===steps.length-1){busy=0;addPay('in',s,'you',tx)}},k*650))};
+const X=[];
+function addPay(dir,s,cp,tx){X.unshift({t:new Date().toLocaleTimeString('en-GB'),dir,s:s.n,cp:cp||pick(['agent:7fQ…mK2','agent:Gx9…a1P','agent:Hel…n04','agent:Jup…r8S','agent:Mx4…qT7']),p:s.p,tx:tx||sig(6)+'…'+sig(4),nw:1});X.length=Math.min(X.length,14);xrender()}
+function xrender(){$('#xtab tbody').innerHTML=X.map(x=>`<tr class="${x.nw?'new':''}"><td>${x.t}</td><td><span class="dir ${x.dir}">${x.dir==='in'?'sold':'bought'}</span></td><td style="font-family:var(--sans)">${x.s}</td><td class="dim">${esc(x.cp)}</td><td class="${x.dir==='in'?'em':''}">${x.dir==='in'?'+':'-'}${x.p.toFixed(2)}</td><td class="dim">${x.tx}</td></tr>`).join('');X.forEach(x=>x.nw=0);
+  const inn=X.filter(x=>x.dir==='in').reduce((a,x)=>a+x.p,0),out=X.filter(x=>x.dir==='out').reduce((a,x)=>a+x.p,0);
+  $('#xnums').innerHTML=[[X.length,'payments shown'],['$'+inn.toFixed(2),'USDC earned'],['$'+out.toFixed(2),'USDC spent'],['$0.01','lowest price per call']].map(n=>`<div><b>${n[0]}</b><span>${n[1]}</span></div>`).join('')}
+for(let k=0;k<8;k++)addPay(Math.random()<.65?'in':'out',pick(SV));
+setInterval(()=>{if($('#v-intel').classList.contains('on')&&document.visibilityState==='visible')addPay(Math.random()<.65?'in':'out',pick(SV))},4500);
+
+/* ---------- developers ---------- */
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#codeTxt').textContent);toast('Copied')}catch(e){toast('Copy blocked here. Select the code to copy it.')}};
+
+route();
+}
+</script>
+</body>
+</html>
